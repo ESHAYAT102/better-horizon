@@ -10,7 +10,7 @@ into the selected gamehome for normal Horizon gameplay.
 Install official `v0.2.97` first, then:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/install.sh | sh
 ```
 
 Options:
