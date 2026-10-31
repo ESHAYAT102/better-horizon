@@ -1,13 +1,8 @@
-# Better Horizon launcher installer
-
-The official Horizon launcher gained a `dev-offline` developer option. This
-installer enables it and builds a Horizon client from the built-in visual API,
-packaged as `local-better-horizon-api-*`. It also seeds Better Visuals (v0.1.3)
-into the selected gamehome for normal Horizon gameplay.
+# Better Horizon
 
 ## Install
 
-Install official `v0.2.97` first, then:
+Install:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/install.sh | sh
@@ -18,3 +13,14 @@ Options:
 - `HORIZON_LAUNCHER_HOME` controls launcher home
 - `HORIZON_API_SELECT=0` keeps current selection untouched
 - `HORIZON_API_SOURCE=` uses a local checkout at the pinned commit
+
+## Uninstall
+
+From your preferred install location, run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/uninstall.sh | sh
+```
+
+`uninstall.sh` removes the local `Better Horizon` assets without destroying the base Horizon install or unrelated instances.
+
