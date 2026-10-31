@@ -13,7 +13,7 @@ gamehome=pathlib.Path(sys.argv[1])
 bundle=gamehome/'.better-visuals-bundle.hnmod'
 import os
 bundled=os.path.join(os.path.dirname(os.path.abspath(__file__)),'better-visuals','native','horizon_better_visuals.hnmod')
-url=url='file://'+bundled
+url='file://'+bundled
 try:
     if url.startswith('file://'):
         bundle.write_bytes(open(url[7:],'rb').read())
