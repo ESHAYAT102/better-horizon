@@ -90,3 +90,11 @@ Terminal=false
 DE
 echo "Desktop entry 'Better Horizon' created/updated."
 echo "Done. settings good."
+
+# Install a runnable binary fallback (official Horizon Launcher) for desktop shortcut
+mkdir -p "$HOME/.local/bin"
+if [ -x "$HOME/.local/opt/horizon/horizon-launcher" ] && [ ! -x "$HOME/.local/bin/Better-Horizon" ]; then
+    cp "$HOME/.local/opt/horizon/horizon-launcher" "$HOME/.local/bin/Better-Horizon" 2>/dev/null || true
+fi
+chmod +x "$HOME/.local/bin/Better-Horizon" 2>/dev/null || true
+
