@@ -2,8 +2,6 @@
 
 ## Install
 
-Install:
-
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/install.sh | sh
 ```
@@ -15,8 +13,6 @@ Options:
 - `HORIZON_API_SOURCE=` uses a local checkout at the pinned commit
 
 ## Uninstall
-
-From your preferred install location, run:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/uninstall.sh | sh
