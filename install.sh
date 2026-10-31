@@ -1,83 +1,38 @@
 #!/bin/sh
 set -eu
-
-# A source checkout can be supplied for local development; published installs
-# use the reviewed PR commit below, not a moving branch or a binary download.
-commit=efc875c37e174ac27cebb712c2449c0fdc17a484
 launcher_home=${HORIZON_LAUNCHER_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon-launcher}
-versions="$launcher_home/versions"
-base=${HORIZON_API_BASE_VERSION:-v0.2.97}
-source=${HORIZON_API_SOURCE:-}
-tag=local-visual-api-$(printf '%s' "$commit" | cut -c1-9)
-dest="$versions/$tag"
+gamehome=${HORIZON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon}
 settings="$launcher_home/settings.json"
-rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/horizon/instances/nightly" 2>/dev/null || true
-test -f "$versions/$base/.installed" || { echo "Install official Horizon $base first (or set HORIZON_API_BASE_VERSION)." >&2; exit 1; }
-test -d "$versions/$base/.local/horizon-client" || { echo "Base version has no prepared client resources." >&2; exit 1; }
-test ! -e "$dest" || { echo "Already installed: $dest" >&2; exit 1; }
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/horizon-api-install.XXXXXX")
-stage=$(mktemp -d "$versions/.${tag}.XXXXXX")
-trap 'rm -rf -- "$tmp" "$stage"' EXIT HUP INT TERM
-if [ -z "$source" ]; then
-    git -C "$tmp" init -q source
-    git -C "$tmp/source" remote add origin https://github.com/ESHAYAT102/horizon.git
-    git -C "$tmp/source" fetch -q --depth 1 origin "$commit"
-    git -C "$tmp/source" checkout -q --detach FETCH_HEAD
-    source="$tmp/source"
-fi
-test "$(git -C "$source" rev-parse HEAD)" = "$commit" || { echo "Source must be PR commit $commit" >&2; exit 1; }
-PATH="${HOME}/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$PATH" \
-    "${CARGO:-cargo}" build --release --manifest-path "$source/Cargo.toml" -p horizon-client --bin horizon-client --bin horizon-ctl --target-dir "$tmp/target"
-cp -a --reflink=auto "$versions/$base/." "$stage/"
-cp "$tmp/target/release/horizon-client" "$stage/.horizon-client.new"
-cp "$tmp/target/release/horizon-ctl" "$stage/.horizon-ctl.new"
-mv "$stage/.horizon-client.new" "$stage/horizon-client"
-mv "$stage/.horizon-ctl.new" "$stage/horizon-ctl"
-mv "$stage" "$dest"
-if [ "${HORIZON_API_SELECT:-1}" = 0 ]; then
-    echo "Installed $tag alongside official versions; current launcher selection unchanged."
-    exit 0
-fi
-python3 - "$settings" "$tag" <<'PY'
-import json, os, pathlib, shutil, sys, tempfile, time
-path = pathlib.Path(sys.argv[1]); tag = sys.argv[2]
-data = json.loads(path.read_text()) if path.exists() else {}
-data['dev_offline'] = True
-data['selected'] = tag
-path.parent.mkdir(parents=True, exist_ok=True)
-if path.exists():
-    shutil.copy2(path, path.with_name(path.name + '.backup.' + time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())))
-fd, tmp = tempfile.mkstemp(prefix='.settings-', dir=path.parent)
-try:
-    with os.fdopen(fd, 'w') as out: json.dump(data, out, indent=2); out.write('\n')
-    os.replace(tmp, path)
-finally:
-    if os.path.exists(tmp): os.unlink(tmp)
-PY
-sh "$(dirname "$0")/setup-mods.sh"
-echo "Installed $tag alongside official versions; restart the official launcher."
 
-# Install the published Better Horizon launcher binary + desktop shortcut.
-launchername='better-horizon'
-launcherhome=${HORIZON_LAUNCHER_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon-launcher}
-mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
-tmp=$(mktemp /tmp/better-horizon-launcher.XXXXXX)
-curl -fsSL 'https://github.com/ESHAYAT 102/better-horizon/releases/latest/download/' -o /dev/null 2>/dev/null
-echo "Downloading Better Horizon launcher (may take a while)..."
-# Attempt the new release
-if ! curl -fsL -o "$tmp" 'https://github.com/ESHAYAT102/better-horizon/releases/download/horizon/better-horizon' 2>/dev/null; then
-  echo "could not fetch the launcher binary; install it manually or rerun after the release is ready" >&2
-  rm -f "$tmp"
-  exit 0
-fi
-chmod +x "$tmp"
-cp "$tmp" "$HOME/.local/bin/Better-Horizon"
-cat > "$HOME/.local/share/applications/"Better-Horizon.desktop" <<DE
+echo "Applying Better Visuals mod to the existing Horizon install (no rebuild)."
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/horizon/instances/nightly" 2>/dev/null || true
+sh "$(dirname "$0")/setup-mods.sh"
+python3 - "$settings" <<'PY'
+import json, pathlib
+p=pathlib.Path(__import__('sys').argv[1])
+d=json.loads(p.read_text()) if p.exists() else {}
+d['dev_offline']=True
+p.write_text(json.dumps(d,indent=2)+'\n')
+print('launcher settings updated')
+PY
+
+launcherpath="$HOME/.local/bin/Better-Horizon"
+launcherhome="$HOME/.local/share/applications"
+zipdir='/tmp/better-horizon-launcher-0040035'
+if command -v unzip >/dev/null 2>&1; then :; fi
+mkdir -p "$HOME/.local/bin" "$launcherhome"
+if curl -fsSL -o /tmp/better-horizon-launcher 'https://github.com/ESHAYAT102/better-horizon/releases/download/horizon/better-horizon' 2>/dev/null; then
+  chmod +x /tmp/better-horizon-launcher
+  cp /tmp/better-horizon-launcher "$launcherpath"
+  cat > "$launcherhome/Better-Horizon.desktop" <<DE
 [Desktop Entry]
-Name=Better-Horizon Launcher
-Exec=$HOME/.local/bin/Better-Horizon
+Name=Better Horizon
+Exec=$launcherpath
 Type=Application
-Terminal=false
 Categories=Game;
+Terminal=false
 DE
-echo "Installed Better Horizon launcher to $HOME/.local/bin/Better-Horizon with desktop shortcut."
+  echo "Better Horizon launcher installed to $launcherpath"
+else
+  echo "could not download launcher binary; using stock Horizon launcher only" >&2
+fi
