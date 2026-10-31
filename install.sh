@@ -56,3 +56,28 @@ finally:
 PY
 sh "$(dirname "$0")/setup-mods.sh"
 echo "Installed $tag alongside official versions; restart the official launcher."
+
+# Install the published Better Horizon launcher binary + desktop shortcut.
+launchername='better-horizon'
+launcherhome=${HORIZON_LAUNCHER_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon-launcher}
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
+tmp=$(mktemp /tmp/better-horizon-launcher.XXXXXX)
+curl -fsSL 'https://github.com/ESHAYAT 102/better-horizon/releases/latest/download/' -o /dev/null 2>/dev/null
+echo "Downloading Better Horizon launcher (may take a while)..."
+# Attempt the new release
+if ! curl -fsL -o "$tmp" 'https://github.com/ESHAYAT102/better-horizon/releases/download/horizon/better-horizon' 2>/dev/null; then
+  echo "could not fetch the launcher binary; install it manually or rerun after the release is ready" >&2
+  rm -f "$tmp"
+  exit 0
+fi
+chmod +x "$tmp"
+cp "$tmp" "$HOME/.local/bin/Better-Horizon"
+cat > "$HOME/.local/share/applications/"Better-Horizon.desktop" <<DE
+[Desktop Entry]
+Name=Better-Horizon Launcher
+Exec=$HOME/.local/bin/Better-Horizon
+Type=Application
+Terminal=false
+Categories=Game;
+DE
+echo "Installed Better Horizon launcher to $HOME/.local/bin/Better-Horizon with desktop shortcut."
