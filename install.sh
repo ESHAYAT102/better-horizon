@@ -7,13 +7,13 @@ settings="$launcher_home/settings.json"
 echo "Applying Better Visuals mod (no source rebuild needed)."
 rm -rf ${XDG_DATA_HOME:-$HOME/.local/share}/horizon/instances/nightly 2>/dev/null || true
 
-python3 - "$commit" "$version" "$gamehome" <<'PYEOF'
+python3 - "$gamehome" <<'PYEOF'
 import json, pathlib, shutil, sys, tempfile, time, zipfile, urllib.request, os
-version=sys.argv[2]; gamehome=pathlib.Path(sys.argv[3])
+gamehome=pathlib.Path(sys.argv[1])
 bundle=gamehome/'.better-visuals-bundle.hnmod'
 import os
 bundled=os.path.join(os.path.dirname(os.path.abspath(__file__)),'better-visuals','native','horizon_better_visuals.hnmod')
-url='file://'+bundled if os.path.exists(bundled) else f'https://github.com/ESHAYAT102/horizon-better-visuals/releases/download/{version}/horizon_better_visuals.hnmod'
+'file://'+bundled
 try:
     if url.startswith('file://'):
         bundle.write_bytes(open(url[7:],'rb').read())
