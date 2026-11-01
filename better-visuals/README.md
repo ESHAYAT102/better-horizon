@@ -36,12 +36,17 @@ off; it does not change a different shader pack you selected yourself.
 
 For local packaging: `python3 native/package.py` then set
 `BETTER_VISUALS_BUNDLE` to the resulting file when running `native/install.sh`.
-The shader pack has one
-eight-tap glow pass, with a 1.5 ms GPU budget; ambient particle emission is
+The shader pack has two
+nine-tap Gaussian glow passes, with a 1.5 ms GPU budget; ambient particle emission is
 limited to one leaf every four ticks and one firefly per sampled site. Measure
 the actual GPU time with F3 on your hardware.
 
 The bloom is an approximation, not a clone of Shine's rendering pipeline.
+Shader version 0.1.4 replaces the ring-shaped bright-pixel sampling with a filled,
+separable blur. Sky, distant highlights and neutral white surfaces do not seed
+the glow. This is still an LDR colour/depth heuristic, not a dedicated emissive
+buffer: nearby bright coloured surfaces can also bloom. GPU cost and final
+appearance need checking on your hardware.
 Version 0.1.3 uses tree-matched leaf particles (pink only for cherry, orange
 for orange poplar, and biome-tinted for oak), makes the existing glow and local
 light easier to see without more shader taps or light sources, and gives this

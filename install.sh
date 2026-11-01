@@ -36,8 +36,8 @@ if not client.startswith(b'\x7fELF') or b'horizon_better_visuals' not in client:
     raise SystemExit('Client download is not a Better Visuals Linux executable.')
 
 bundle_data = download(
-    'https://raw.githubusercontent.com/ESHAYAT102/better-horizon/main/better-visuals/native/horizon_better_visuals.hnmod',
-    '1e5917742b4042b88290cdefbd511106003d1cf718c44b8a3ed0d5c10ace675a')
+    release + 'horizon_better_visuals-0.1.4.hnmod',
+    '14755b773a842b130764ba38b4dfacfb01ef28818e75ce4c6e5b2eedec805faa')
 launcher_archive = download(release + 'better-horizon-linux-x86_64.tar.gz',
     '3dba68b6783da8813394b6bcaa04bb62365498e17b0fdd8ee20de339eb4bc3eb')
 with tarfile.open(fileobj=io.BytesIO(launcher_archive), mode='r:gz') as archive:
