@@ -122,6 +122,31 @@ class InstallTest(unittest.TestCase):
         self.run_script(ROOT / 'uninstall.sh')
         self.assertEqual(json.loads(self.settings.read_text()), dict(install_new_versions=True))
 
+    def test_reinstall_after_old_uninstaller_selects_client(self):
+        # The old uninstaller left the bundle copy and the client behind.
+        (self.game / '.better-visuals-bundle.hnmod').touch()
+        client = self.launcher / 'versions/native-better-visuals-0.1.3/horizon-client'
+        client.parent.mkdir()
+        client.touch()
+        self.settings.write_text('{"selected":"v0.2.97"}')
+        self.run_script(self.installer)
+        self.assertEqual(json.loads(self.settings.read_text())['selected'], 'native-better-visuals-0.1.3')
+        self.run_script(ROOT / 'uninstall.sh')
+        self.assertEqual(json.loads(self.settings.read_text()), dict(selected='v0.2.97'))
+
+    def test_oldest_install_without_bundle_copy_or_client(self):
+        mod = self.game / 'horizon-native-mods/horizon_better_visuals.hnmod'
+        mod.parent.mkdir()
+        mod.touch()
+        self.run_script(ROOT / 'uninstall.sh')
+        self.assertFalse(mod.exists())
+        mod.touch()
+        self.settings.write_text('{"selected":"v0.2.97"}')
+        self.run_script(self.installer)
+        self.assertEqual(json.loads(self.settings.read_text())['selected'], 'native-better-visuals-0.1.3')
+        self.run_script(ROOT / 'uninstall.sh')
+        self.assertEqual(json.loads(self.settings.read_text()), dict(selected='v0.2.97'))
+
 
 if __name__ == '__main__':
     unittest.main()

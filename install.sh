@@ -54,14 +54,16 @@ bundle = gamehome / ".better-visuals-bundle.hnmod"
 dest = gamehome / "horizon-native-mods" / "horizon_better_visuals.hnmod"
 pack_path = gamehome / "resourcepacks" / "better-visuals.zip"
 shaderhome = gamehome / "shaderpacks" / "native-horizon_better_visuals"
-legacy_install = bundle.exists() and not state_path.exists()
+assets_exist = any(path.exists() or path.is_symlink() for path in (dest, pack_path, shaderhome))
+# Older installers left no record. Their uninstaller left only the bundle copy behind.
+legacy_install = not state_path.exists() and assets_exist and (bundle.exists() or dest.exists())
 if state_path.exists():
     state = read_object(state_path)
     if state.get('gamehome') != str(gamehome.resolve()):
         raise SystemExit('Use the same HORIZON_HOME as the existing Better Horizon install, or uninstall it first.')
 else:
     state = None
-    if not legacy_install and any(path.exists() or path.is_symlink() for path in (dest, pack_path, shaderhome)):
+    if assets_exist and not legacy_install:
         raise SystemExit('Better Visuals assets already exist without an install record. Move them aside before installing.')
 
 instances = read_object(instances_path)
@@ -135,7 +137,8 @@ if state is None:
         'previous_shader': shader_previous,
         'added_pack_selection': add_pack and not legacy_install,
         'pack_key_existed': pack_index is not None,
-        'complete': legacy_install,
+        # The oldest installers never installed or selected the bundled client.
+        'complete': legacy_install and (launcherhome / 'versions' / version / 'horizon-client').exists(),
     }
     if settings.get('selected') == version:
         state['settings']['selected'] = {'value': 'v0.2.97'}

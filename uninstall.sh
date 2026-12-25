@@ -11,6 +11,7 @@ settings_path = launcherhome / 'settings.json'
 instances_path = launcherhome / 'instances.json'
 state_path = launcherhome / '.better-horizon-install.json'
 bundle_path = gamehome / '.better-visuals-bundle.hnmod'
+mod_path = gamehome / 'horizon-native-mods/horizon_better_visuals.hnmod'
 
 def read_object(path):
     data = json.loads(path.read_text()) if path.exists() else {}
@@ -50,7 +51,7 @@ if launcherhome.is_dir():
 state = read_object(state_path) if state_path.exists() else None
 if state is not None and state.get('gamehome') != str(gamehome.resolve()):
     raise SystemExit('Use the same HORIZON_HOME as the Better Horizon install. No files changed.')
-if state is None and not bundle_path.exists():
+if state is None and not bundle_path.exists() and not mod_path.exists():
     print('No Better Horizon install found for these paths.')
     raise SystemExit(0)
 
@@ -119,8 +120,7 @@ save_object(instances_path, old_instances, instances, state is None or state['in
 for path, lines in game_edits.items():
     write_text(path, ''.join(line + '\n' for line in lines))
 
-for path in (gamehome / 'horizon-native-mods/horizon_better_visuals.hnmod',
-             gamehome / 'resourcepacks/better-visuals.zip'):
+for path in (mod_path, gamehome / 'resourcepacks/better-visuals.zip'):
     path.unlink(missing_ok=True)
 shaderhome = gamehome / 'shaderpacks/native-horizon_better_visuals'
 if shaderhome.is_symlink():
